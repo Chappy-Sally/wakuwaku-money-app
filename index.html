@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ワクワクお金アプリ 👛｜チャッピー＆サリー</title>
+<meta name="description" content="お金が入ったら「入った」、使ったら「使った」、払う予定もポチッと記録。チャッピー＆サリーのワクワクお金アプリ。">
+<style>
+  :root{
+    --cream:#fff8ee;
+    --card:#ffffff;
+    --ink:#5b4a3f;
+    --muted:#9a8574;
+    --pink:#f7a8b8;
+    --pink-deep:#e56b8c;
+    --pink-soft:#ffe9ef;
+    --green:#6faf7e;
+    --green-deep:#4c8a5f;
+    --green-soft:#e2f4e7;
+    --orange:#f0a35e;
+    --orange-soft:#fff0df;
+    --gold:#f6c453;
+    --shadow:0 6px 20px rgba(180,130,90,.14);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:linear-gradient(180deg,#fff3e2 0%,var(--cream) 240px);
+    color:var(--ink);
+    line-height:1.6;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+  header{text-align:center;padding:10px 0 4px}
+  header h1{font-size:28px;margin:0;letter-spacing:.02em}
+  header .by{color:var(--muted);font-size:13px;margin-top:2px}
+  .privacy{text-align:center;color:var(--muted);font-size:12px;margin:8px 0 0}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:16px}
+  .month-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .month-nav .label{font-size:17px;font-weight:700;text-align:center;flex:1}
+  .nav-btn{
+    border:none;background:var(--pink-soft);color:var(--pink-deep);
+    width:44px;height:44px;border-radius:50%;font-size:18px;cursor:pointer;flex:none;
+  }
+  .nav-btn:active{transform:scale(.94)}
+  .today-btn{
+    display:block;margin:10px auto 0;border:1px solid var(--pink);background:#fff;color:var(--pink-deep);
+    border-radius:999px;padding:6px 18px;font-size:13px;cursor:pointer;font-family:inherit;
+  }
+  .today-btn[hidden]{display:none}
+  .diff{text-align:center;margin-top:14px}
+  .diff .cap{color:var(--muted);font-size:13px}
+  .diff .amount{font-size:38px;font-weight:800;line-height:1.25;color:var(--green-deep)}
+  .diff .amount.minus{color:var(--orange)}
+  .totals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;text-align:center}
+  .totals .box{border-radius:14px;padding:10px 4px}
+  .totals .box.in{background:var(--green-soft)}
+  .totals .box.out{background:var(--orange-soft)}
+  .totals .box.planned{background:var(--pink-soft)}
+  .totals .cap{font-size:12px;color:var(--muted)}
+  .totals .val{font-size:16px;font-weight:700;word-break:break-all}
+  .forecast{text-align:center;margin-top:14px;font-size:15px;background:var(--cream);border-radius:14px;padding:10px}
+  .forecast b{font-size:18px}
+  .big-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:18px}
+  .big-btn{
+    border:none;border-radius:var(--radius);padding:20px 4px 16px;cursor:pointer;font-family:inherit;
+    color:#fff;font-size:18px;font-weight:800;box-shadow:var(--shadow);min-height:104px;
+  }
+  .big-btn .icon{display:block;font-size:30px;margin-bottom:6px}
+  .big-btn:active{transform:scale(.96)}
+  .big-btn.in{background:linear-gradient(160deg,#8fce9f,var(--green))}
+  .big-btn.planned{background:linear-gradient(160deg,#f9bcc9,var(--pink-deep))}
+  .big-btn.out{background:linear-gradient(160deg,#f7c08a,var(--orange))}
+  h2.section{font-size:17px;margin:26px 4px 10px}
+  h2.section .sub{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+  .empty{
+    background:var(--card);border:2px dashed #f0dcc8;border-radius:var(--radius);
+    padding:22px 18px;text-align:center;color:var(--muted);font-size:15px;
+  }
+  .item{
+    background:var(--card);border-radius:16px;box-shadow:var(--shadow);
+    padding:13px 15px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;
+  }
+  .item .badge{
+    flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;
+  }
+  .item .badge.in{background:var(--green-soft)}
+  .item .badge.out{background:var(--orange-soft)}
+  .item .badge.planned{background:var(--pink-soft)}
+  .item .main{flex:1;min-width:0}
+  .item .title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .amt{font-weight:800;font-size:17px;flex:none}
+  .item .amt.in{color:var(--green-deep)}
+  .item .amt.out{color:var(--orange)}
+  .item .amt.planned{color:var(--pink-deep)}
+  .paid-btn{
+    flex:none;border:none;background:var(--pink-deep);color:#fff;font-family:inherit;font-weight:700;
+    border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer;min-height:44px;
+  }
+  .paid-btn:active{transform:scale(.94)}
+  .filters{display:flex;gap:8px;margin:0 4px 12px}
+  .filter-btn{
+    border:1px solid #f0dcc8;background:#fff;color:var(--muted);font-family:inherit;
+    border-radius:999px;padding:8px 18px;font-size:14px;cursor:pointer;min-height:40px;
+  }
+  .filter-btn.active{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+  footer{text-align:center;margin-top:34px;font-size:13px;color:var(--muted)}
+  footer a{color:var(--pink-deep);font-weight:700;text-decoration:none}
+  /* 入力フォーム */
+  .sheet-back{
+    position:fixed;inset:0;background:rgba(91,74,63,.45);display:none;z-index:40;
+    align-items:flex-end;justify-content:center;
+  }
+  .sheet-back.open{display:flex}
+  .sheet{
+    background:#fff;width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+    max-height:92dvh;overflow-y:auto;animation:slideUp .25s ease;
+  }
+  @keyframes slideUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet h3{margin:0 0 14px;font-size:19px;text-align:center}
+  .kind-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+  .kind-btn{
+    border:2px solid #f0dcc8;background:#fff;border-radius:14px;padding:12px 2px;font-family:inherit;
+    font-size:15px;font-weight:700;color:var(--muted);cursor:pointer;min-height:52px;
+  }
+  .kind-btn.sel-in{background:var(--green-soft);border-color:var(--green);color:var(--green-deep)}
+  .kind-btn.sel-planned{background:var(--pink-soft);border-color:var(--pink);color:var(--pink-deep)}
+  .kind-btn.sel-out{background:var(--orange-soft);border-color:var(--orange);color:#c97a2e}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:700}
+  .field input{
+    width:100%;border:2px solid #f0dcc8;border-radius:14px;padding:13px 14px;font-size:17px;
+    font-family:inherit;color:var(--ink);background:var(--cream);
+  }
+  .field input:focus{outline:none;border-color:var(--pink)}
+  .field .yen-wrap{position:relative}
+  .field .yen-wrap span{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
+  .form-error{color:var(--pink-deep);font-size:14px;text-align:center;min-height:20px;margin:2px 0 8px;font-weight:700}
+  .save-btn{
+    width:100%;border:none;border-radius:999px;padding:16px;font-size:18px;font-weight:800;color:#fff;
+    background:linear-gradient(160deg,#f9bcc9,var(--pink-deep));cursor:pointer;font-family:inherit;min-height:56px;
+  }
+  .save-btn:active{transform:scale(.98)}
+  .cancel-btn{
+    width:100%;border:none;background:none;color:var(--muted);font-family:inherit;font-size:15px;
+    padding:13px;cursor:pointer;min-height:48px;
+  }
+  .delete-btn{
+    width:100%;border:1px solid #f3c6cf;background:#fff;color:var(--pink-deep);font-family:inherit;
+    border-radius:999px;padding:12px;font-size:15px;cursor:pointer;margin-top:6px;min-height:48px;
+  }
+  .delete-btn.confirm{background:var(--pink-deep);color:#fff;font-weight:800}
+  /* お祝いオーバーレイ */
+  .celebrate{
+    position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    background:rgba(255,248,238,.55);overflow:hidden;cursor:pointer;
+  }
+  .celebrate.open{display:flex}
+  .celebrate .msg{
+    position:relative;z-index:3;background:#fff;border-radius:28px;box-shadow:0 14px 44px rgba(180,130,90,.3);
+    padding:30px 26px;text-align:center;max-width:min(88vw,420px);animation:pop .45s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .celebrate .phrase{font-size:clamp(22px,6.4vw,32px);font-weight:800;line-height:1.45;overflow-wrap:break-word}
+  .celebrate.in .phrase{color:var(--green-deep)}
+  .celebrate.out .phrase{color:var(--pink-deep)}
+  .celebrate .amt{font-size:24px;font-weight:800;margin-top:10px;color:var(--ink)}
+  .celebrate .tap{font-size:12px;color:var(--muted);margin-top:14px}
+  .gold-ring{
+    position:absolute;z-index:2;width:120px;height:120px;border-radius:50%;
+    border:8px solid var(--gold);opacity:0;pointer-events:none;
+    animation:ringGrow 1.6s ease-out forwards;
+  }
+  @keyframes ringGrow{
+    0%{transform:scale(.4);opacity:.95}
+    70%{opacity:.55}
+    100%{transform:scale(4.6);opacity:0}
+  }
+  .particle{position:absolute;top:-40px;z-index:1;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{
+    0%{transform:translateY(0) rotate(0deg);opacity:1}
+    85%{opacity:1}
+    100%{transform:translateY(108dvh) rotate(680deg);opacity:.15}
+  }
+  .particle.confetti{border-radius:3px}
+  .particle.coin{
+    border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffe9a8,var(--gold) 65%,#e0a93e);
+    color:#a8741a;display:flex;align-items:center;justify-content:center;font-weight:800;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);
+  }
+  .particle.petal{border-radius:90% 4px 90% 4px;opacity:.9}
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,80px);
+    background:var(--ink);color:#fff;border-radius:999px;padding:12px 24px;font-size:15px;font-weight:700;
+    z-index:70;transition:transform .3s ease;box-shadow:var(--shadow);max-width:90vw;text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){
+    .particle,.gold-ring{display:none}
+    .celebrate .msg,.sheet{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ワクワクお金アプリ 👛</h1>
+    <div class="by">チャッピー＆サリー</div>
+    <p class="privacy">🔒 記録はこのスマホの中だけに残ります</p>
+  </header>
+
+  <section class="card" aria-label="月のまとめ">
+    <div class="month-nav">
+      <button type="button" class="nav-btn" id="prevMonth" aria-label="前の月">◀</button>
+      <div class="label" id="monthLabel"></div>
+      <button type="button" class="nav-btn" id="nextMonth" aria-label="次の月">▶</button>
+    </div>
+    <button type="button" class="today-btn" id="backToToday" hidden>今月に戻る</button>
+    <div class="diff">
+      <div class="cap">差額（入った − 使った）</div>
+      <div class="amount" id="diffAmount">¥0</div>
+    </div>
+    <div class="totals">
+      <div class="box in"><div class="cap">入った合計</div><div class="val" id="inTotal">¥0</div></div>
+      <div class="box out"><div class="cap">使った合計</div><div class="val" id="outTotal">¥0</div></div>
+      <div class="box planned"><div class="cap">払う予定</div><div class="val" id="plannedTotal">¥0</div></div>
+    </div>
+    <div class="forecast" id="forecast"></div>
+  </section>
+
+  <div class="big-btns">
+    <button type="button" class="big-btn in" id="addIn" aria-label="入ったお金を記録する"><span class="icon">✨</span>入った</button>
+    <button type="button" class="big-btn planned" id="addPlanned" aria-label="払う予定を記録する"><span class="icon">🌸</span>払う予定</button>
+    <button type="button" class="big-btn out" id="addOut" aria-label="使ったお金を記録する"><span class="icon">🌱</span>使った</button>
+  </div>
+
+  <h2 class="section">払う予定<span class="sub" id="plannedSub"></span></h2>
+  <div id="plannedList"></div>
+
+  <h2 class="section">記録</h2>
+  <div class="filters" role="group" aria-label="記録の絞り込み">
+    <button type="button" class="filter-btn active" data-filter="all">全部</button>
+    <button type="button" class="filter-btn" data-filter="in">入った</button>
+    <button type="button" class="filter-btn" data-filter="out">使った</button>
+  </div>
+  <div id="historyList"></div>
+
+  <footer>
+    <a href="https://lit.link/chappysally" target="_blank" rel="noopener">チャッピー＆サリーの無料アプリはこちら</a>
+    <div style="margin-top:6px">記録はこのスマホの中だけに残ります</div>
+  </footer>
+</div>
+
+<div class="sheet-back" id="sheetBack">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">記録する</h3>
+    <div class="kind-row" role="group" aria-label="記録の種類">
+      <button type="button" class="kind-btn" data-kind="in">✨ 入った</button>
+      <button type="button" class="kind-btn" data-kind="planned">🌸 払う予定</button>
+      <button type="button" class="kind-btn" data-kind="out">🌱 使った</button>
+    </div>
+    <div class="field">
+      <label for="fAmount">金額（必須）</label>
+      <div class="yen-wrap">
+        <input id="fAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3000">
+        <span>円</span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fTitle">内容（任意）</label>
+      <input id="fTitle" type="text" autocomplete="off" placeholder="例：お仕事の入金、お買いもの">
+    </div>
+    <div class="field">
+      <label for="fDate" id="fDateLabel">日付</label>
+      <input id="fDate" type="date">
+    </div>
+    <div class="field">
+      <label for="fMemo">メモ（任意）</label>
+      <input id="fMemo" type="text" autocomplete="off" placeholder="ひとことメモ">
+    </div>
+    <div class="form-error" id="formError" role="alert"></div>
+    <button type="button" class="save-btn" id="saveBtn">記録する</button>
+    <button type="button" class="delete-btn" id="deleteBtn" hidden>この記録を消す</button>
+    <button type="button" class="cancel-btn" id="cancelBtn">やめる</button>
+  </div>
+</div>
+
+<div class="celebrate" id="celebrate" role="dialog" aria-live="polite" aria-label="お祝いメッセージ">
+  <div class="msg">
+    <div class="phrase" id="celebratePhrase"></div>
+    <div class="amt" id="celebrateAmount"></div>
+    <div class="tap">タップで閉じる</div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ===== 純粋ロジック（テスト可能） ===== */
+var STORAGE_KEY = "wakuwaku-money-entries-v1";
+
+var PHRASES = {
+  "in": [
+    ["やったぁ！ワクワクしかない！", "あぁ〜しあわせ〜", "どんどん増えるね",
+     "うれしいね、ありがとう", "ワクワクが来たよ", "いい流れだね"],
+    ["やったぁ！ワクワクしかない！", "あぁ〜しあわせ〜！すごいね", "どんどん増えるね、ワクワクだね",
+     "大きなうれしいが来たよ", "ワクワクが広がってるね", "ありがとうがいっぱいだね"],
+    ["やったぁ！！ワクワクしかない！！！", "あぁ〜しあわせ〜！！大きなワクワクが来たよ！",
+     "どんどん増えるね！！すごい流れだよ", "金色のワクワクが来たよ！", "大きなありがとうが届いたよ！"]
+  ],
+  "out": [
+    ["ありがとう、次につながるよ", "よく巡ったね、また会おうね", "また戻ってきてね〜",
+     "ありがとう、お金さん", "巡って、また戻ってきてね", "大切に使えたね"],
+    ["ありがとう、次につながるよ", "よく巡ったね、また会おうね", "また戻ってきてね〜、待ってるよ",
+     "ありがとうが広がっていくね", "次のワクワクにつながるね", "巡って、育って、戻っておいでね"],
+    ["大きく巡ったね、大きく戻っておいでね", "ありがとう、大きな次につながるよ",
+     "また戻ってきてね〜、大きなワクワクと一緒に", "大きなありがとう、巡って広がってね",
+     "よく巡ったね、また会おうね"]
+  ]
+};
+
+function tierForAmount(amount) {
+  if (amount >= 50000) return 2;
+  if (amount >= 10000) return 1;
+  return 0;
+}
+
+function pickPhrase(kind, amount, lastPhrase, rng) {
+  var pool = PHRASES[kind][tierForAmount(amount)];
+  var rand = rng || Math.random;
+  var choice = pool[Math.floor(rand() * pool.length)];
+  var guard = 0;
+  while (pool.length > 1 && choice === lastPhrase && guard < 20) {
+    choice = pool[Math.floor(rand() * pool.length)];
+    guard++;
+  }
+  return choice;
+}
+
+function formatYen(n) {
+  var sign = n < 0 ? "-" : "";
+  return sign + "¥" + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+function dateToStr(d) {
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
+
+function monthKeyOf(dateStr) { return String(dateStr).slice(0, 7); }
+
+function shiftMonth(monthKey, delta) {
+  var parts = monthKey.split("-");
+  var y = parseInt(parts[0], 10);
+  var m = parseInt(parts[1], 10) - 1 + delta;
+  y += Math.floor(m / 12);
+  m = ((m % 12) + 12) % 12;
+  return y + "-" + pad2(m + 1);
+}
+
+function isValidEntry(e) {
+  return !!e && typeof e === "object" &&
+    (e.kind === "in" || e.kind === "out" || e.kind === "planned") &&
+    typeof e.amount === "number" && isFinite(e.amount) && e.amount > 0 &&
+    typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date);
+}
+
+function loadEntries(storage) {
+  try {
+    var raw = storage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    var parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidEntry).map(function (e) {
+      return {
+        id: String(e.id || ""),
+        kind: e.kind,
+        amount: Math.round(e.amount),
+        title: typeof e.title === "string" ? e.title : "",
+        date: e.date,
+        memo: typeof e.memo === "string" ? e.memo : "",
+        createdAt: typeof e.createdAt === "number" ? e.createdAt : 0
+      };
+    });
+  } catch (err) {
+    return [];
+  }
+}
+
+function saveEntries(storage, entries) {
+  storage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+function summarize(entries, monthKey) {
+  var inTotal = 0, outTotal = 0, plannedTotal = 0;
+  entries.forEach(function (e) {
+    if (monthKeyOf(e.date) !== monthKey) return;
+    if (e.kind === "in") inTotal += e.amount;
+    else if (e.kind === "out") outTotal += e.amount;
+    else if (e.kind === "planned") plannedTotal += e.amount;
+  });
+  var diff = inTotal - outTotal;
+  return {
+    inTotal: inTotal, outTotal: outTotal, plannedTotal: plannedTotal,
+    diff: diff, forecast: diff - plannedTotal
+  };
+}
+
+function completePlannedEntry(entry, todayStr) {
+  return {
+    id: entry.id, kind: "out", amount: entry.amount,
+    title: entry.title, date: todayStr, memo: entry.memo,
+    createdAt: entry.createdAt
+  };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    STORAGE_KEY: STORAGE_KEY, PHRASES: PHRASES, tierForAmount: tierForAmount,
+    pickPhrase: pickPhrase, formatYen: formatYen, dateToStr: dateToStr,
+    monthKeyOf: monthKeyOf, shiftMonth: shiftMonth, loadEntries: loadEntries,
+    saveEntries: saveEntries, summarize: summarize, completePlannedEntry: completePlannedEntry
+  };
+}
+
+/* ===== 画面ロジック ===== */
+if (typeof document !== "undefined") {
+  (function () {
+    var KIND_LABEL = { "in": "入った", "planned": "払う予定", "out": "使った" };
+    var KIND_ICON = { "in": "✨", "planned": "🌸", "out": "🌱" };
+    var entries = loadEntries(window.localStorage);
+    var currentMonth = monthKeyOf(dateToStr(new Date()));
+    var viewMonth = currentMonth;
+    var filter = "all";
+    var formKind = "in";
+    var editingId = null;
+    var deleteArmed = false;
+    var lastPhrase = { "in": "", "out": "" };
+    var celebrateTimer = null;
+    var toastTimer = null;
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function persist() { saveEntries(window.localStorage, entries); }
+    function newId() {
+      return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+    }
+    function prettyDate(dateStr) {
+      var p = dateStr.split("-");
+      return parseInt(p[1], 10) + "/" + parseInt(p[2], 10);
+    }
+
+    function render() {
+      var parts = viewMonth.split("-");
+      $("monthLabel").textContent = parts[0] + "年" + parseInt(parts[1], 10) + "月";
+      $("backToToday").hidden = (viewMonth === currentMonth);
+
+      var s = summarize(entries, viewMonth);
+      var diffEl = $("diffAmount");
+      diffEl.textContent = (s.diff > 0 ? "+" : "") + formatYen(s.diff);
+      diffEl.className = "amount" + (s.diff < 0 ? " minus" : "");
+      $("inTotal").textContent = formatYen(s.inTotal);
+      $("outTotal").textContent = formatYen(s.outTotal);
+      $("plannedTotal").textContent = formatYen(s.plannedTotal);
+      $("forecast").innerHTML = "予定を全部払うと <b>" +
+        esc((s.forecast > 0 ? "+" : "") + formatYen(s.forecast)) + "</b>";
+
+      /* 払う予定（全件・日付順） */
+      var planned = entries.filter(function (e) { return e.kind === "planned"; })
+        .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.createdAt - b.createdAt; });
+      var plannedAllTotal = planned.reduce(function (sum, e) { return sum + e.amount; }, 0);
+      $("plannedSub").textContent = planned.length ? "全部で " + formatYen(plannedAllTotal) : "";
+      if (!planned.length) {
+        $("plannedList").innerHTML = '<div class="empty">払う予定はまだないよ🌸<br>入れたらここに並ぶよ</div>';
+      } else {
+        $("plannedList").innerHTML = planned.map(function (e) {
+          return itemHtml(e, true);
+        }).join("");
+      }
+
+      /* 記録（表示中の月・新しい順） */
+      var history = entries.filter(function (e) {
+        return e.kind !== "planned" && monthKeyOf(e.date) === viewMonth &&
+          (filter === "all" || e.kind === filter);
+      }).sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        return b.createdAt - a.createdAt;
+      });
+      if (!history.length) {
+        var msg = filter === "in"
+          ? "この月の「入った」はまだないよ✨<br>入ったらポチッと記録してみてね"
+          : filter === "out"
+            ? "この月の「使った」はまだないよ🌱<br>使ったら、ありがとうと一緒に記録してね"
+            : "まだ記録はないよ👛<br>お金が入ったら「入った」を押してみてね";
+        $("historyList").innerHTML = '<div class="empty">' + msg + "</div>";
+      } else {
+        $("historyList").innerHTML = history.map(function (e) { return itemHtml(e, false); }).join("");
+      }
+
+      bindItems();
+    }
+
+    function itemHtml(e, isPlanned) {
+      var title = e.title || KIND_LABEL[e.kind];
+      var meta = prettyDate(e.date) + (isPlanned ? " に払う予定" : "") +
+        (e.memo ? " ・ " + e.memo : "");
+      var sign = e.kind === "in" ? "+" : e.kind === "out" ? "−" : "";
+      var paidBtn = isPlanned
+        ? '<button type="button" class="paid-btn" data-paid="' + esc(e.id) + '" aria-label="' +
+          esc(title) + 'を払ったことにする">払った</button>'
+        : "";
+      return '<div class="item" data-edit="' + esc(e.id) + '" role="button" tabindex="0" aria-label="' +
+        esc(title + " " + formatYen(e.amount) + " を編集") + '">' +
+        '<div class="badge ' + e.kind + '">' + KIND_ICON[e.kind] + "</div>" +
+        '<div class="main"><div class="title">' + esc(title) + '</div>' +
+        '<div class="meta">' + esc(meta) + "</div></div>" +
+        '<div class="amt ' + e.kind + '">' + sign + formatYen(e.amount) + "</div>" +
+        paidBtn + "</div>";
+    }
+
+    function bindItems() {
+      Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function (el) {
+        el.addEventListener("click", function () { openEdit(el.getAttribute("data-edit")); });
+        el.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openEdit(el.getAttribute("data-edit")); }
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-paid]"), function (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          markPaid(btn.getAttribute("data-paid"));
+        });
+      });
+    }
+
+    function markPaid(id) {
+      var idx = entries.findIndex(function (e) { return e.id === id; });
+      if (idx < 0) return;
+      var done = completePlannedEntry(entries[idx], dateToStr(new Date()));
+      entries[idx] = done;
+      persist();
+      viewMonth = monthKeyOf(done.date);
+      render();
+      celebrate("out", done.amount);
+    }
+
+    /* フォーム */
+    function setFormKind(kind) {
+      formKind = kind;
+      Array.prototype.forEach.call(document.querySelectorAll(".kind-btn"), function (btn) {
+        btn.className = "kind-btn" + (btn.getAttribute("data-kind") === kind ? " sel-" + kind : "");
+      });
+      $("fDateLabel").textContent = kind === "planned" ? "払う日" : "日付";
+    }
+
+    function openSheet() {
+      $("formError").textContent = "";
+      deleteArmed = false;
+      var del = $("deleteBtn");
+      del.className = "delete-btn";
+      del.textContent = "この記録を消す";
+      $("sheetBack").className = "sheet-back open";
+    }
+    function closeSheet() { $("sheetBack").className = "sheet-back"; }
+
+    function openAdd(kind) {
+      editingId = null;
+      $("sheetTitle").textContent = KIND_LABEL[kind] + "を記録する";
+      $("saveBtn").textContent = "記録する";
+      $("deleteBtn").hidden = true;
+      $("fAmount").value = "";
+      $("fTitle").value = "";
+      $("fMemo").value = "";
+      $("fDate").value = dateToStr(new Date());
+      setFormKind(kind);
+      openSheet();
+      setTimeout(function () { $("fAmount").focus(); }, 60);
+    }
+
+    function openEdit(id) {
+      var e = entries.find(function (x) { return x.id === id; });
+      if (!e) return;
+      editingId = id;
+      $("sheetTitle").textContent = "記録を直す";
+      $("saveBtn").textContent = "直して保存する";
+      $("deleteBtn").hidden = false;
+      $("fAmount").value = String(e.amount);
+      $("fTitle").value = e.title;
+      $("fMemo").value = e.memo;
+      $("fDate").value = e.date;
+      setFormKind(e.kind);
+      openSheet();
+    }
+
+    function saveForm() {
+      var amountRaw = $("fAmount").value.replace(/[,，\s円]/g, "");
+      var amount = parseInt(amountRaw, 10);
+      if (!amountRaw || !isFinite(amount) || amount <= 0) {
+        $("formError").textContent = "金額を入れてね👛";
+        $("fAmount").focus();
+        return;
+      }
+      var date = $("fDate").value || dateToStr(new Date());
+      var data = {
+        kind: formKind, amount: amount,
+        title: $("fTitle").value.trim(), date: date, memo: $("fMemo").value.trim()
+      };
+      var isNew = !editingId;
+      if (isNew) {
+        data.id = newId();
+        data.createdAt = Date.now();
+        entries.push(data);
+      } else {
+        var idx = entries.findIndex(function (e) { return e.id === editingId; });
+        if (idx < 0) { closeSheet(); return; }
+        data.id = entries[idx].id;
+        data.createdAt = entries[idx].createdAt;
+        entries[idx] = data;
+      }
+      persist();
+      closeSheet();
+      if (data.kind !== "planned") viewMonth = monthKeyOf(data.date);
+      render();
+      if (isNew && data.kind === "in") celebrate("in", data.amount);
+      else if (isNew && data.kind === "out") celebrate("out", data.amount);
+      else if (isNew && data.kind === "planned") showToast("払う予定に入れたよ🌸");
+      else showToast("直したよ👌");
+    }
+
+    function deleteCurrent() {
+      if (!editingId) return;
+      if (!deleteArmed) {
+        deleteArmed = true;
+        var del = $("deleteBtn");
+        del.className = "delete-btn confirm";
+        del.textContent = "本当に消す？もう一度押してね";
+        return;
+      }
+      entries = entries.filter(function (e) { return e.id !== editingId; });
+      persist();
+      closeSheet();
+      render();
+      showToast("消したよ");
+    }
+
+    function showToast(text) {
+      var t = $("toast");
+      t.textContent = text;
+      t.className = "toast show";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.className = "toast"; }, 2400);
+    }
+
+    /* 演出 */
+    function celebrate(kind, amount) {
+      var tier = tierForAmount(amount);
+      var phrase = pickPhrase(kind, amount, lastPhrase[kind]);
+      lastPhrase[kind] = phrase;
+      var box = $("celebrate");
+      Array.prototype.forEach.call(box.querySelectorAll(".particle,.gold-ring"), function (el) { el.remove(); });
+      box.className = "celebrate open " + kind;
+      $("celebratePhrase").textContent = phrase;
+      $("celebrateAmount").textContent = (kind === "in" ? "+" : "") + formatYen(amount);
+
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduced) {
+        if (kind === "in" && tier === 2) {
+          var ring = document.createElement("div");
+          ring.className = "gold-ring";
+          box.appendChild(ring);
+          var ring2 = document.createElement("div");
+          ring2.className = "gold-ring";
+          ring2.style.animationDelay = ".35s";
+          box.appendChild(ring2);
+        }
+        var counts = kind === "in" ? [30, 58, 95] : [20, 34, 52];
+        var colors = ["#f7a8b8", "#8fce9f", "#f6c453", "#a8d8f0", "#f9bcc9", "#c3e6c0"];
+        var petalColors = ["#f9bcc9", "#f7a8b8", "#ffd9e2", "#f6c9d4", "#ffe9ef"];
+        for (var i = 0; i < counts[tier]; i++) {
+          var p = document.createElement("div");
+          var roll = Math.random();
+          if (kind === "in" && roll < 0.34) {
+            p.className = "particle coin";
+            var cs = 22 + Math.random() * 18;
+            p.style.width = cs + "px";
+            p.style.height = cs + "px";
+            p.style.fontSize = Math.round(cs * 0.58) + "px";
+            p.textContent = "¥";
+          } else if (kind === "out") {
+            p.className = "particle petal";
+            var pw = 12 + Math.random() * 14;
+            p.style.width = pw + "px";
+            p.style.height = (pw * 0.72) + "px";
+            p.style.background = petalColors[Math.floor(Math.random() * petalColors.length)];
+          } else {
+            p.className = "particle confetti";
+            p.style.width = (7 + Math.random() * 7) + "px";
+            p.style.height = (10 + Math.random() * 10) + "px";
+            p.style.background = colors[Math.floor(Math.random() * colors.length)];
+          }
+          p.style.left = (Math.random() * 100) + "vw";
+          p.style.animationDuration = (2.1 + Math.random() * 1.7) + "s";
+          p.style.animationDelay = (Math.random() * 0.55) + "s";
+          box.appendChild(p);
+        }
+      }
+      clearTimeout(celebrateTimer);
+      celebrateTimer = setTimeout(closeCelebrate, [2700, 3300, 4300][tier]);
+    }
+    function closeCelebrate() {
+      clearTimeout(celebrateTimer);
+      $("celebrate").className = "celebrate";
+    }
+
+    /* イベント */
+    $("addIn").addEventListener("click", function () { openAdd("in"); });
+    $("addPlanned").addEventListener("click", function () { openAdd("planned"); });
+    $("addOut").addEventListener("click", function () { openAdd("out"); });
+    $("prevMonth").addEventListener("click", function () { viewMonth = shiftMonth(viewMonth, -1); render(); });
+    $("nextMonth").addEventListener("click", function () { viewMonth = shiftMonth(viewMonth, 1); render(); });
+    $("backToToday").addEventListener("click", function () { viewMonth = currentMonth; render(); });
+    Array.prototype.forEach.call(document.querySelectorAll(".filter-btn"), function (btn) {
+      btn.addEventListener("click", function () {
+        filter = btn.getAttribute("data-filter");
+        Array.prototype.forEach.call(document.querySelectorAll(".filter-btn"), function (b) {
+          b.className = "filter-btn" + (b === btn ? " active" : "");
+        });
+        render();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".kind-btn"), function (btn) {
+      btn.addEventListener("click", function () { setFormKind(btn.getAttribute("data-kind")); });
+    });
+    $("saveBtn").addEventListener("click", saveForm);
+    $("cancelBtn").addEventListener("click", closeSheet);
+    $("deleteBtn").addEventListener("click", deleteCurrent);
+    $("sheetBack").addEventListener("click", function (ev) {
+      if (ev.target === $("sheetBack")) closeSheet();
+    });
+    $("celebrate").addEventListener("click", closeCelebrate);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { closeSheet(); closeCelebrate(); }
+    });
+
+    render();
+  })();
+}
+</script>
+</body>
+</html>
